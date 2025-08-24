@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>OpenCV.js Webcam Example</title>
+</head>
+<body>
+  <h2>Webcam Feed with OpenCV.js Grayscale Processing</h2>
+
+  <video id="videoInput" width="640" height="480" autoplay playsinline></video>
+  <canvas id="canvasOutput" width="640" height="480"></canvas>
+
+  <!-- OpenCV.js CDN -->
+  <script async src="https://docs.opencv.org/4.7.0/opencv.js" onload="onOpenCvReady();" type="text/javascript"></script>
+
+  <script type="text/javascript">
+    function onOpenCvReady() {
+      // Wait for OpenCV to be fully loaded
+      console.log("OpenCV.js is ready!");
+
+      let video = document.getElementById("videoInput");
+      let canvas = document.getElementById("canvasOutput");
+      let ctx = canvas.getContext("2d");
+
+      // Start webcam stream
+      navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+        .then(function (stream) {
+          video.srcObject = stream;
+          video.play();
+        })
+        .catch(function (err) {
+          console.error("Error accessing webcam: " + err);
+        });
+
+      video.addEventListener("play", function () {
+        // Create OpenCV matrices
+        let src = new cv.Mat(video.height, video.width, cv.CV_8UC4);
+        let gray = new cv.Mat(video.height, video.width, cv.CV_8UC1);
+        let cap = new cv.VideoCapture(video);
+
+        function processFrame() {
+          cap.read(src);                         // Read frame from video
+          cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY); // Convert to grayscale
+          cv.imshow("canvasOutput", gray);       // Display in canvas
+          requestAnimationFrame(processFrame);   // Loop
+        }
+
+        processFrame();
+      });
+    }
+  </script>
+</body>
+</html>
